@@ -75,6 +75,8 @@ TYPE_END(OrbisPglConfig);
 extern "C" {
 #endif
 
+// A GPU context needs param.sfo CATEGORY "gde": with "gd" eglGetDisplay returns EGL_NO_DISPLAY.
+
 // Sets the Piglet configuration, must be called before doing anything.
 bool scePigletSetConfigurationVSH(const OrbisPglConfig *in_config);
 
@@ -89,6 +91,15 @@ uint32_t scePigletHeapDump(void *FILE_fprintf_stream, int32_t unk_1, int32_t unk
 
 // Mostly the same as scePigletHeapDump?? The stream must be created by libSceLibcInternal.
 uint32_t scePigletHeapGetInfo(void *FILE_fprintf_stream, int32_t unk_1);
+
+// GL_SCE_texture_resource: makes a texture read its memory from a resource descriptor (a 32 byte GCN texture descriptor) instead of copying data into it.
+// These are not exported by name: get them from eglGetProcAddress after eglMakeCurrent. The descriptor size must be 32 in every call.
+// glTexImageResourceSCE: tested with GL_TEXTURE_2D.
+// glMapTextureResourceSCE: copies out the descriptor Piglet made for the bound texture (descriptor_size is 32 in and out); call
+// glUnmapTextureResourceSCE when done.
+typedef void (GL_APIENTRYP PFNGLTEXIMAGERESOURCESCEPROC)(GLenum target, const void *descriptor, GLsizei descriptor_size);
+typedef void (GL_APIENTRYP PFNGLMAPTEXTURERESOURCESCEPROC)(GLenum target, void *descriptor, GLsizei *descriptor_size);
+typedef void (GL_APIENTRYP PFNGLUNMAPTEXTURERESOURCESCEPROC)(GLenum target);
 
 #ifdef __cplusplus
 }
