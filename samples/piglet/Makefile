@@ -8,6 +8,8 @@ CONTENT_ID  := IV0000-BREW00093_00-PIGLETGPUR000000
 # Libraries linked into the ELF.
 LIBS        := -lc -lkernel -lc++ -lSceShellCoreUtil -lSceSysmodule -lSceSystemService -lScePigletv2VSH -lScePrecompiledShaders -lSceRtc
 
+
+LIBS += -lScePad -lSceUserService
 # Additional compile flags.
 EXTRAFLAGS  := -fexceptions -fcxx-exceptions
 
@@ -88,4 +90,4 @@ $(INTDIR)/%.o: $(PROJDIR)/%.cpp
 
 clean:
 	rm -f $(CONTENT_ID).pkg pkg.gp4 pkg/sce_sys/param.sfo eboot.bin \
-		$(INTDIR)/$(PROJDIR).elf $(INTDIR)/$(PROJDIR).oelf $(OBJS)
+		$(INTDIR)/$(PROJDIR).elf $(INTDIR)/$(PROJDIR).oelf $(OBJS) -lScePad -lSceUserService
