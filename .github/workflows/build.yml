@@ -18,14 +18,14 @@ jobs:
           tar xzf toolchain-llvm-18.tar.gz
           echo "OO_PS4_TOOLCHAIN=$PWD/OpenOrbis/PS4Toolchain" >> $GITHUB_ENV
           find OpenOrbis -name "right.sprx" -o -name "libc.prx" -o -name "libSceFios2.prx"
-      - name: Build hello_world
+      - name: Build graphics
         run: |
-          mkdir -p samples/hello_world/sce_sys/about samples/hello_world/sce_module
-          cp $(find OpenOrbis -name right.sprx | head -1) samples/hello_world/sce_sys/about/ || true
-          cp $(find OpenOrbis -name libc.prx | head -1) samples/hello_world/sce_module/ || true
-          cp $(find OpenOrbis -name libSceFios2.prx | head -1) samples/hello_world/sce_module/ || true
-          ls -R samples/hello_world/sce_sys samples/hello_world/sce_module
-          cd samples/hello_world
+          mkdir -p samples/graphics/sce_sys/about samples/graphics/sce_module
+          cp $(find OpenOrbis -name right.sprx | head -1) samples/graphics/sce_sys/about/ || true
+          cp $(find OpenOrbis -name libc.prx | head -1) samples/graphics/sce_module/ || true
+          cp $(find OpenOrbis -name libSceFios2.prx | head -1) samples/graphics/sce_module/ || true
+          ls -R samples/graphics/sce_sys samples/graphics/sce_module
+          cd samples/graphics
           make
           ls -la
           find ../.. -name "*.pkg"
