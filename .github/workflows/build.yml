@@ -3,13 +3,15 @@ on: workflow_dispatch
 jobs:
   build:
     runs-on: ubuntu-latest
+    container: openorbis/toolchain:v0.5.1
     steps:
       - uses: actions/checkout@v4
-      - name: Run Open Orbis Toolchain
-        uses: OpenOrbis/toolchain-action@main
-        with:
-          version: latest
-          command: cd samples/hello_world; make; ls -la
+      - name: Build hello_world
+        run: |
+          cd samples/hello_world
+          make
+          ls -la
+          find . -name "*.pkg"
       - uses: actions/upload-artifact@v4
         with:
           name: my-pkg
