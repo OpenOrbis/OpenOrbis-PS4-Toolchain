@@ -1,5 +1,6 @@
 # Package metadata.
-TITLE       := OpenOrbis Piglet Sample
+TITLE:= Gorillas
+
 VERSION     := 1.00
 TITLE_ID    := BREW00093
 CONTENT_ID  := IV0000-BREW00093_00-PIGLETGPUR000000
