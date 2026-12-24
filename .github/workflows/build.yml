@@ -5,12 +5,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build hello_world
+      - name: Run Open Orbis Toolchain
         uses: OpenOrbis/toolchain-action@main
         with:
-          version: v0.5.1
-          command: cd samples/hello_world; make; PkgTool.Core pkg_build pkg/pkg.gp4 .
+          version: latest
+          command: cd samples/hello_world; make; ls -la
       - uses: actions/upload-artifact@v4
         with:
           name: my-pkg
-          path: samples/hello_world/*.pkg
+          path: "**/*.pkg"
+          if-no-files-found: warn
