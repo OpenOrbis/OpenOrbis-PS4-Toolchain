@@ -1,0 +1,16 @@
+name: Build PKG
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build hello_world
+        uses: OpenOrbis/toolchain-action@main
+        with:
+          version: v0.5.1
+          command: cd samples/hello_world; make; PkgTool.Core pkg_build pkg/pkg.gp4 .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: my-pkg
+          path: samples/hello_world/*.pkg
