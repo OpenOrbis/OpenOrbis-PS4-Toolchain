@@ -2,16 +2,28 @@ name: Build PKG
 on: workflow_dispatch
 jobs:
   build:
-    runs-on: ubuntu-latest
-    container: openorbis/toolchain:v0.5.1
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Setup toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 lld-18 wget
+          sudo ln -sf /usr/bin/clang-18 /usr/local/bin/clang
+          sudo ln -sf /usr/bin/clang++-18 /usr/local/bin/clang++
+          sudo ln -sf /usr/bin/ld.lld-18 /usr/local/bin/ld.lld
+          wget -q http://archive.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb
+          sudo dpkg -i libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb || true
+          wget -q https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz
+          tar xzf toolchain-llvm-18.tar.gz
+          echo "OO_PS4_TOOLCHAIN=$PWD/OpenOrbis/PS4Toolchain" >> $GITHUB_ENV
+          ls OpenOrbis/PS4Toolchain
       - name: Build hello_world
         run: |
           cd samples/hello_world
           make
           ls -la
-          find . -name "*.pkg"
+          find ../.. -name "*.pkg"
       - uses: actions/upload-artifact@v4
         with:
           name: my-pkg
