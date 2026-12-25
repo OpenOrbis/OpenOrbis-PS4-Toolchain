@@ -108,9 +108,9 @@ static void DrawBmp(Game* g,const char** rows,int w,int h,float cx,float cy,floa
 }
 void Game::Render(){
  glViewport(0,0,W,H);
- if(screen==0){glClearColor(0.02f,0.02f,0.05f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);DrawBox({0,0,0},{3,1,0.1f},{1,1,1});return;}
- if(screen==1){glClearColor(0.1f,0.55f,1,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);DrawBox({-0.5f,0,0},{7,5,0.2f},{0.85f,0.8f,0.7f});DrawGorilla({0.2f,-2.5f,1.1f},1.1f,{0.05f,0.25f,0.95f},false);return;}
- if(screen==2){glClearColor(0.05f,0.35f,0.15f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);for(int i=0;i<4;i++){DrawTextBar(1.8f-i*1.1f,i==menuSel?4.2f:3.2f,i==menuSel?Vec3{1,0.8f,0.1f}:Vec3{0.15f,0.2f,0.35f});const char** b=i==0?BMP3:i==1?BMP4:i==2?BMP5:BMP6;int bw=i==0?BMP3W:i==1?BMP4W:i==2?BMP5W:BMP6W;int bh=i==0?BMP3H:i==1?BMP4H:i==2?BMP5H:BMP6H;DrawBmp(this,b,bw,bh,0,1.8f-i*1.1f,1.1f,{1,1,1});}return;}
+ if(screen==0){glClearColor(0.02f,0.02f,0.05f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);return;}
+ if(screen==1){glClearColor(0.1f,0.55f,1,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);return;}
+ if(screen==2){glClearColor(0.05f,0.35f,0.15f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);return;}
  glClearColor(0.35f,0.7f,1,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
  DrawBox({0,-0.25f,0},{44,0.5f,44},{0.15f,0.75f,0.2f});
  DrawBox({0,3.5f,-4},{12,7,8},{0.85f,0.8f,0.7f});
