@@ -1,0 +1,36 @@
+name: Build PKG
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 lld-18 wget
+          sudo ln -sf /usr/bin/clang-18 /usr/local/bin/clang
+          sudo ln -sf /usr/bin/clang++-18 /usr/local/bin/clang++
+          sudo ln -sf /usr/bin/ld.lld-18 /usr/local/bin/ld.lld
+          wget -q http://archive.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb
+          sudo dpkg -i libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb || true
+          wget -q https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz
+          tar xzf toolchain-llvm-18.tar.gz
+          echo "OO_PS4_TOOLCHAIN=$PWD/OpenOrbis/PS4Toolchain" >> $GITHUB_ENV
+          find OpenOrbis -name "right.sprx" -o -name "libc.prx" -o -name "libSceFios2.prx"
+      - name: Build piglet
+        run: |
+          mkdir -p samples/piglet/sce_sys/about samples/piglet/sce_module
+          cp $(find OpenOrbis -name right.sprx | head -1) samples/piglet/sce_sys/about/ || true
+          cp $(find OpenOrbis -name libc.prx | head -1) samples/piglet/sce_module/ || true
+          cp $(find OpenOrbis -name libSceFios2.prx | head -1) samples/piglet/sce_module/ || true
+          ls -R samples/piglet/sce_sys samples/piglet/sce_module
+          cd samples/piglet
+          make
+          ls -la
+          find ../.. -name "*.pkg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gorillas
+          path: "samples/piglet/*.pkg"
+          if-no-files-found: warn
