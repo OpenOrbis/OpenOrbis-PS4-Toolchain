@@ -62,11 +62,13 @@ void Game::DrawBox(Vec3 ctr,Vec3 sz,Vec3 col,float rotY,float rotX){
  float rxm[16];ident(rxm);rxm[5]=cx2;rxm[6]=sx;rxm[9]=-sx;rxm[10]=cx2;mul(tmp,model,rxm);memcpy(model,tmp,64);
  model[12]=ctr.x;model[13]=ctr.y;model[14]=ctr.z;
  mul(tmp,view,model);mul(mvp,proj,tmp);
+ if(!prog)Init(W>0?W:1920,H>0?H:1080);
  glUseProgram(prog);glUniformMatrix4fv(glGetUniformLocation(prog,"m"),1,GL_FALSE,mvp);
- glBindBuffer(GL_ARRAY_BUFFER,vbo);glBufferData(GL_ARRAY_BUFFER,sizeof(data),data,GL_DYNAMIC_DRAW);
  GLint pa=glGetAttribLocation(prog,"p"),ca=glGetAttribLocation(prog,"c");
+ if(pa<0||ca<0)return;
+ glBindBuffer(GL_ARRAY_BUFFER,0);
  glEnableVertexAttribArray(pa);glEnableVertexAttribArray(ca);
- glVertexAttribPointer(pa,3,GL_FLOAT,GL_FALSE,24,(void*)0);glVertexAttribPointer(ca,3,GL_FLOAT,GL_FALSE,24,(void*)12);
+ glVertexAttribPointer(pa,3,GL_FLOAT,GL_FALSE,24,data);glVertexAttribPointer(ca,3,GL_FLOAT,GL_FALSE,24,data+3);
  glDrawArrays(GL_TRIANGLES,0,36);
  glDisableVertexAttribArray(pa);glDisableVertexAttribArray(ca);
 }
