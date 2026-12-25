@@ -664,6 +664,22 @@ namespace nik {
     bool PigletApplication::Logic() {
         // not much is happening here...
         // see Render() for more interesting stuff...
+		EnsurePad();
+if (!g_gameReady) {
+    g_game.Init(s_mywidth, s_myheight);
+    g_gameReady = true;
+}
+OrbisPadData pad{};
+if (g_pad >= 0) scePadReadState(g_pad, &pad);
+auto ax = [](int v){ float f=(v-128)/127.0f; return (f>-0.15f&&f<0.15f)?0.0f:f; };
+g_game.Update(1.0f/60.0f,
+    ax(pad.leftStick.x), ax(pad.leftStick.y),
+    ax(pad.rightStick.x), ax(pad.rightStick.y),
+    pad.buttons & ORBIS_PAD_BUTTON_CROSS,
+    pad.buttons & ORBIS_PAD_BUTTON_CIRCLE,
+    pad.buttons & ORBIS_PAD_BUTTON_SQUARE,
+    pad.buttons & ORBIS_PAD_BUTTON_L1,
+    pad.buttons & ORBIS_PAD_BUTTON_OPTIONS);
 
         if (s_shouldquit) {
             std::cout << "Exit is requested, quitting..." << std::endl;
@@ -721,7 +737,7 @@ namespace nik {
         }
 
         // the fun stuff:
-        doFrame();
+       if (g_gameReady) g_game.Render();//doFrame();
 
         // commit:
 		if (!eglSwapBuffers(s_display, s_surface)) {
