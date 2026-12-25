@@ -1,5 +1,18 @@
 #include "PigletApplication.hpp"
-
+#include "Game.hpp"
+#include <orbis/Pad.h>
+#include <orbis/UserService.h>
+static Game g_game;
+static bool g_gameReady = false;
+static int g_pad = -1;
+static void EnsurePad() {
+    if (g_pad >= 0) return;
+    scePadInit();
+    sceUserServiceInitialize(nullptr);
+    int userId = 0;
+    sceUserServiceGetInitialUser(&userId);
+    g_pad = scePadOpen(userId, 0, 0, nullptr);
+}
 #include <glm/vec3.hpp> // glm::vec3
 #include <glm/vec4.hpp> // glm::vec4
 #include <glm/mat4x4.hpp> // glm::mat4
