@@ -229,10 +229,10 @@ void Game::Render(){
  if(screen==1&&frames>120){screen=2;frames=0;}
  if(screen==0){glClearColor(0.02f,0.02f,0.05f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);DrawGorilla({0,1.6f,0},0.9f,{0.05f,0.25f,0.95f},false);DrawBmp(this,BMP0,BMP0W,BMP0H,0,0.2f,4.5f,{1,1,1});DrawBmp(this,BMP1,BMP1W,BMP1H,0,-0.9f,5.5f,{0.6f,0.75f,1});DrawBmp(this,BMP2,BMP2W,BMP2H,0,-1.9f,5.0f,{1,0.85f,0.2f});DrawBmp(this,BMP7,BMP7W,BMP7H,0,-2.85f,1.1f,{0.35f,0.4f,0.95f});return;}
  if(screen==1){glClearColor(0.1f,0.55f,1,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);DrawBox({-0.5f,0,0},{7,5,0.2f},{0.85f,0.8f,0.7f});DrawGorilla({0.2f,-2.5f,1.1f},1.1f,{0.05f,0.25f,0.95f},false);return;}
- if(screen==2){glClearColor(0.02f,0.05f,0.14f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
-  DrawBox({-4.2f,-3.4f,-1},{7,3.4f,0.2f},{0.08f,0.12f,0.25f});
-  DrawGorilla({-3.6f,-2.6f,0.5f},1.15f,{0.05f,0.25f,0.95f},false);
-  DrawGorilla({-1.2f,-2.6f,0.5f},1.15f,{0.16f,0.1f,0.1f},false);
+ if(screen==2){glClearColor(0.01f,0.03f,0.07f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+  DrawBox({-4.5f,0,-1.5f},{8,9,0.2f},{0.03f,0.10f,0.16f});DrawBox({-6.2f,-0.5f,-1},{3.4f,5,0.2f},{0.02f,0.02f,0.04f});DrawBox({-2.2f,2.8f,-1},{1.2f,4.5f,0.2f},{0.04f,0.16f,0.08f});DrawBox({-0.6f,3.2f,-1},{1.0f,3.6f,0.2f},{0.03f,0.13f,0.07f});
+  DrawGorilla({-5.6f,-2.9f,0.5f},0.95f,{0.04f,0.16f,0.65f},false);
+  DrawGorilla({-3.1f,-2.9f,0.5f},1.05f,{0.10f,0.06f,0.06f},false);
   const Lab* title=&L0;const Lab* items[8];int count=8;
   if(page==0){const Lab* a[8]={&L1,&L2,&L3,&L4,&L5,&L6,&L7,&L8};for(int i=0;i<8;i++)items[i]=a[i];}
   else if(page==1){title=parentMode==0?&L1:&L4;const Lab* a[3]={&L9,&L10,&L11};count=3;for(int i=0;i<3;i++)items[i]=a[i];}
