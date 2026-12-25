@@ -1,5 +1,5 @@
 #include "Game.hpp"
-#include <cmath>
+#include  <math.h>
 #include <cstring>
 // Gorillas Stage 1 - (c) zom - zom.0783_48758
 // NOTE: Arabic/Discord text rendering needs a font texture; bars below mark its place.
