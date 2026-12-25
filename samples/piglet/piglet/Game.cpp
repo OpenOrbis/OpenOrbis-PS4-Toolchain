@@ -4,12 +4,32 @@
 #include <math.h>
 #include <string.h>
 // Gorillas Stage 1 - (c) zom - zom.0783_48758
-static const char* VS="attribute vec3 p;attribute vec3 c;varying vec3 v;uniform mat4 m;void main(){v=c;gl_Position=m*vec4(p,1.0);}";
-static const char* FS="precision mediump float;varying vec3 v;void main(){gl_FragColor=vec4(v,1.0);}";
-static GLuint sh(GLenum t,const char*s){GLuint x=glCreateShader(t);glShaderSource(x,1,&s,0);glCompileShader(x);return x;}
+struct ShaderBlob{char* ident;unsigned char hash[16];unsigned long long len;unsigned char* code;};
+extern "C" ShaderBlob scePrecompiledShaderEntries[];
+static ShaderBlob* findShader(const char*n){for(ShaderBlob*e=scePrecompiledShaderEntries;e&&e->ident;e++)if(!strcmp(e->ident,n))return e;return 0;}
+static GLint uMV=-1,uProj=-1,uTexSpace=-1,uSampler=-1,uOpacity=-1,aVertex=-1;
+static GLuint colorTex(Vec3 c){
+ static struct{int r,g,b;GLuint id;} cache[128];static int n=0;
+ int r=(int)(c.x*255),g=(int)(c.y*255),b=(int)(c.z*255);if(r<0)r=0;if(r>255)r=255;if(g<0)g=0;if(g>255)g=255;if(b<0)b=0;if(b>255)b=255;
+ for(int i=0;i<n;i++)if(cache[i].r==r&&cache[i].g==g&&cache[i].b==b)return cache[i].id;
+ unsigned char px[4]={(unsigned char)r,(unsigned char)g,(unsigned char)b,255};GLuint id=0;glGenTextures(1,&id);glBindTexture(GL_TEXTURE_2D,id);
+ glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
+ glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
+ glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,1,1,0,GL_RGBA,GL_UNSIGNED_BYTE,px);
+ if(n<128){cache[n].r=r;cache[n].g=g;cache[n].b=b;cache[n].id=id;n++;}
+ return id;
+}
 static void ident(float*o){memset(o,0,64);o[0]=o[5]=o[10]=o[15]=1;}
 static void mul(float*o,const float*a,const float*b){float r[16]={0};for(int i=0;i<4;i++)for(int j=0;j<4;j++)for(int k=0;k<4;k++)r[j*4+i]+=a[k*4+i]*b[j*4+k];memcpy(o,r,64);}
-bool Game::Init(int w,int h){W=w;H=h;prog=glCreateProgram();glAttachShader(prog,sh(GL_VERTEX_SHADER,VS));glAttachShader(prog,sh(GL_FRAGMENT_SHADER,FS));glLinkProgram(prog);glGenBuffers(1,&vbo);return true;}
+bool Game::Init(int w,int h){W=w;H=h;if(prog)return true;
+ ShaderBlob*vs=findShader("texmap/v_2.vert");ShaderBlob*fs=findShader("texmap/f_2.frag");if(!vs||!fs)return false;
+ GLuint v=glCreateShader(GL_VERTEX_SHADER),f=glCreateShader(GL_FRAGMENT_SHADER);
+ glShaderBinary(1,&v,0,vs->code,(GLsizei)vs->len);glShaderBinary(1,&f,0,fs->code,(GLsizei)fs->len);
+ prog=glCreateProgram();glAttachShader(prog,v);glAttachShader(prog,f);glLinkProgram(prog);
+ uMV=glGetUniformLocation(prog,"u_modelViewMatrix");uProj=glGetUniformLocation(prog,"u_projectionMatrix");
+ uTexSpace=glGetUniformLocation(prog,"u_textureSpaceMatrix");uSampler=glGetUniformLocation(prog,"s_sampler");
+ uOpacity=glGetUniformLocation(prog,"u_opacity");aVertex=glGetAttribLocation(prog,"a_vertex");
+ return aVertex>=0;}
 void Game::Update(float dt,float lx,float ly,float rx,float ry,bool cross,bool circle,bool square,bool l1,bool startPressed){
  t+=dt;
  if(screen==0){if(t>2.5f||(cross&&!prevCross)){screen=1;t=0;}}
@@ -63,14 +83,32 @@ void Game::DrawBox(Vec3 ctr,Vec3 sz,Vec3 col,float rotY,float rotX){
  model[12]=ctr.x;model[13]=ctr.y;model[14]=ctr.z;
  mul(tmp,view,model);mul(mvp,proj,tmp);
  if(!prog)Init(W>0?W:1920,H>0?H:1080);
- glUseProgram(prog);glUniformMatrix4fv(glGetUniformLocation(prog,"m"),1,GL_FALSE,mvp);
- GLint pa=glGetAttribLocation(prog,"p"),ca=glGetAttribLocation(prog,"c");
- if(pa<0||ca<0)return;
- glBindBuffer(GL_ARRAY_BUFFER,0);
- glEnableVertexAttribArray(pa);glEnableVertexAttribArray(ca);
- glVertexAttribPointer(pa,3,GL_FLOAT,GL_FALSE,24,data);glVertexAttribPointer(ca,3,GL_FLOAT,GL_FALSE,24,data+3);
- glDrawArrays(GL_TRIANGLES,0,36);
- glDisableVertexAttribArray(pa);glDisableVertexAttribArray(ca);
+ if(!prog||aVertex<0)return;
+ float identM[16];ident(identM);
+ glUseProgram(prog);
+ glUniform1f(uOpacity,1.0f);
+ glUniformMatrix4fv(uMV,1,GL_FALSE,identM);
+ glUniformMatrix4fv(uProj,1,GL_FALSE,identM);
+ glUniformMatrix4fv(uTexSpace,1,GL_FALSE,identM);
+ glActiveTexture(GL_TEXTURE0);glUniform1i(uSampler,0);
+ // draw cube faces back-to-front, CPU projected
+ int order[6]={0,1,2,3,4,5};float fz[6];
+ for(int f=0;f<6;f++){fz[f]=0;for(int k=0;k<6;k++){int i=f*6+k;float x=data[i*6],y=data[i*6+1],z=data[i*6+2];
+  float cw=mvp[3]*x+mvp[7]*y+mvp[11]*z+mvp[15];float cz=mvp[2]*x+mvp[6]*y+mvp[10]*z+mvp[14];fz[f]+=cw!=0?cz/cw:0;}}
+ for(int a=0;a<6;a++)for(int b=a+1;b<6;b++)if(fz[order[b]]>fz[order[a]]){int t=order[a];order[a]=order[b];order[b]=t;}
+ for(int fo=0;fo<6;fo++){int f=order[fo];float verts[24];
+  for(int k=0;k<6;k++){int i=f*6+k;float x=data[i*6],y=data[i*6+1],z=data[i*6+2];
+   float cw=mvp[3]*x+mvp[7]*y+mvp[11]*z+mvp[15];if(cw==0)cw=0.0001f;
+   verts[k*4]=(mvp[0]*x+mvp[4]*y+mvp[8]*z+mvp[12])/cw;
+   verts[k*4+1]=(mvp[1]*x+mvp[5]*y+mvp[9]*z+mvp[13])/cw;
+   verts[k*4+2]=0;verts[k*4+3]=0;}
+  float shade=0.75f+0.25f*(f%3)/2.0f;
+  glBindTexture(GL_TEXTURE_2D,colorTex({col.x*shade,col.y*shade,col.z*shade}));
+  glVertexAttribPointer(aVertex,4,GL_FLOAT,GL_FALSE,16,verts);
+  glEnableVertexAttribArray(aVertex);
+  glDrawArrays(GL_TRIANGLES,0,6);
+ }
+ glDisableVertexAttribArray(aVertex);
 }
 void Game::DrawTextBar(float y,float w,Vec3 col){DrawBox({0,y,0},{w,0.35f,0.1f},col);}
 void Game::DrawGorilla(Vec3 p,float sc,Vec3 col,bool moving){
@@ -108,7 +146,7 @@ static void DrawBmp(Game* g,const char** rows,int w,int h,float cx,float cy,floa
 }
 void Game::Render(){
  glViewport(0,0,W,H);
- if(screen==0){glClearColor(0.02f,0.02f,0.05f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);return;}
+ if(screen==0){glClearColor(0.02f,0.02f,0.05f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);DrawBox({0,0,0},{3,1,0.1f},{1,1,1});return;}
  if(screen==1){glClearColor(0.1f,0.55f,1,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);return;}
  if(screen==2){glClearColor(0.05f,0.35f,0.15f,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);return;}
  glClearColor(0.35f,0.7f,1,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
